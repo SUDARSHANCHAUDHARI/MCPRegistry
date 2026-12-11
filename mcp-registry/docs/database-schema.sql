@@ -54,10 +54,16 @@ create policy "Public can read approved servers"
   on mcp_servers for select
   using (status = 'approved');
 
--- Logged-in users can INSERT (submit) servers
+-- Logged-in users can INSERT (submit) servers, only as unreviewed submissions
 create policy "Auth users can submit servers"
   on mcp_servers for insert
-  with check (auth.uid() = submitted_by);
+  with check (
+    auth.uid() = submitted_by
+    and status = 'pending'
+    and verified = false
+    and github_stars = 0
+    and github_url like 'https://github.com/%'
+  );
 
 -- Users can see their own pending submissions
 create policy "Users see own submissions"

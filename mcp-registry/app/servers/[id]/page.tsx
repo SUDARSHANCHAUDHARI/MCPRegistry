@@ -210,7 +210,7 @@ export default function ServerPage({ params }: ServerPageProps) {
           {/* Report Issue */}
           <p className="text-gray-500 dark:text-gray-400 text-sm mt-12 pt-6 border-t border-gray-200 dark:border-gray-700">
             <a
-              href={`https://github.com/sudarshan/mcp-registry/issues?title=Report: ${server.name}`}
+              href={`https://github.com/sudarshan/mcp-registry/issues/new?title=${encodeURIComponent(`Report: ${server.name}`)}`}
               className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
             >
               Report an issue

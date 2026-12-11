@@ -1,4 +1,5 @@
 import * as vscode from 'vscode'
+import { randomBytes } from 'crypto'
 
 const API_BASE = 'https://mcp-registry.com/api'
 
@@ -77,13 +78,26 @@ function showServerDetail(server: any) {
   panel.webview.html = getServerDetailHtml(server)
 }
 
+// API data is untrusted: escape every field before it goes into the webview HTML
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function getServerDetailHtml(server: any): string {
-  const installCommand = server.install_command.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const installCommand = escapeHtml(server.install_command)
+  const githubUrl = String(server.github_url ?? '').startsWith('https://github.com/') ? escapeHtml(server.github_url) : '#'
+  const nonce = randomBytes(16).toString('base64')
 
   return `
     <!DOCTYPE html>
     <html>
     <head>
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
       <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto; padding: 20px; }
         h1 { margin: 0 0 10px 0; }
@@ -100,38 +114,38 @@ function getServerDetailHtml(server: any): string {
       </style>
     </head>
     <body>
-      <h1>${server.name}</h1>
+      <h1>${escapeHtml(server.name)}</h1>
       <div class="meta">
-        ${server.verified ? '✓ Verified' : ''} | ⭐ ${server.github_stars} stars
+        ${server.verified ? '✓ Verified' : ''} | ⭐ ${escapeHtml(server.github_stars)} stars
       </div>
 
       <div class="section">
-        <p>${server.description}</p>
+        <p>${escapeHtml(server.description)}</p>
       </div>
 
       <div class="section">
         <h3>Categories</h3>
         <div class="badges">
-          ${server.category.map((cat: string) => `<span class="badge">${cat}</span>`).join('')}
+          ${(server.category ?? []).map((cat: string) => `<span class="badge">${escapeHtml(cat)}</span>`).join('')}
         </div>
       </div>
 
       <div class="section">
         <h3>Install Command</h3>
-        <div class="install">${installCommand}</div>
-        <button onclick="copyToClipboard('${installCommand}')">Copy</button>
+        <div class="install" id="install">${installCommand}</div>
+        <button id="copy">Copy</button>
       </div>
 
       <div class="section">
-        <a href="${server.github_url}" target="_blank">View on GitHub →</a>
+        <a href="${githubUrl}" target="_blank">View on GitHub →</a>
       </div>
 
-      <script>
-        function copyToClipboard(text) {
-          navigator.clipboard.writeText(text).then(() => {
+      <script nonce="${nonce}">
+        document.getElementById('copy').addEventListener('click', () => {
+          navigator.clipboard.writeText(document.getElementById('install').textContent).then(() => {
             alert('Copied to clipboard!')
           })
-        }
+        })
       </script>
     </body>
     </html>

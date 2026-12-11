@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 echo "🚀 MCP Registry — Quick Start"
 echo "=================================="
@@ -18,4 +19,4 @@ echo ""
 echo "📖 Full setup guide: SETUP.md"
 echo ""
 echo "Starting dev server..."
-npm run dev
+pnpm dev

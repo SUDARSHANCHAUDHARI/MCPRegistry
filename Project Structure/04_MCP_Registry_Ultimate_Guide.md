@@ -274,7 +274,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 SYNC_SECRET=make-up-any-random-string-here-abc123xyz
 
 # ── GITHUB API (optional) ────────────────────────────────
-GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
+GITHUB_TOKEN=<your-github-token>
 ```
 
 ### 3.2 Where to Get Each Key

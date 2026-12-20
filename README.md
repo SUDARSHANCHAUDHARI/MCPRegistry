@@ -1,5 +1,7 @@
 # MCPRegistry 🔌🤖
 
+**Project page:** https://mcpregistry-ai.sudarshantechlabs.com
+
 **Discover the right MCP servers for your use case — AI-matched install commands, config examples, and capability lists, tailored to your stack.**
 
 Describe what you want to do (e.g. "send emails", "query databases", "interact with GitHub"), pick your stack, and get a curated list of matching MCP servers with install commands, JSON config examples, and capability tags — ready to drop into your Claude or AI agent setup.
